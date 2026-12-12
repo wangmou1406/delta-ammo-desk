@@ -3,7 +3,9 @@
 把「倒子弹」和「特勤处制造」做成一个有网页界面、能看行情、能定时跑任务的桌面工具。
 行情分析走公开报价网页，执行层走「截图 + 拟人键鼠」，全程有风控闸门。
 
-> **下载安装包**：[Releases · v1.0.0](https://github.com/wangmou1406/delta-ammo-desk/releases/tag/v1.0.0) → `delta-ammo-desk-1.0.0.zip`，解压后双击 `install.bat`（或 `install.cmd`）。
+> **下载安装包**：[Releases · v1.1.0](https://github.com/wangmou1406/delta-ammo-desk/releases/tag/v1.1.0) → `delta-ammo-desk-1.1.0.zip`，解压后双击 `install.bat`（或 `install.cmd`）。
+>
+> 本版新增：设置页「环境（自动配置）」——12 项自检、一键配置、单项修复；安装脚本不再写死本机路径，别人 clone 下来能直接跑。
 
 ---
 

@@ -19,7 +19,7 @@ from . import (analysis, auth, boot as boot_mod, broker as broker_mod, config, c
                flipper, flows, guard as guard_mod, hei, market, predict, recommend,
                recorder, scheduler, strategy, taskengine, vault, vision, wininput)
 
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.1.0"
 app = FastAPI(title="三角洲行动 · 倒子弹助手", version=APP_VERSION)
 
 
