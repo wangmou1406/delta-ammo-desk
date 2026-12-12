@@ -237,6 +237,36 @@ def health():
     }
 
 
+# ---------------- 环境自检 / 自动配置 ----------------
+@app.get("/api/env/check")
+def env_check():
+    """一次把「能不能真跑」的条件全查一遍：Python、依赖、OCR、屏幕、窗口、标定、
+    配置段、目录、数据库、端口、自启、客户端。每项带 status 与可修的 key。"""
+    from . import envcheck as ec
+    return ec.check()
+
+
+@app.post("/api/env/fix")
+def env_fix(payload: dict = Body(default=None)):
+    """只修指定的几项（不传就修全部可修项）。修复都是幂等的，重复点不会越修越乱。"""
+    from . import envcheck as ec
+    keys = (payload or {}).get("keys")
+    out = ec.fix(keys)
+    out["ok"] = all(r.get("ok") for r in out.get("results", []))
+    return out
+
+
+@app.post("/api/env/autoconfig")
+def env_autoconfig():
+    """一键配置环境：建目录 → 补配置段 → 写默认标定 → 登记自启 → 缺的依赖后台装。
+    返回修复结果 + 重新检测的完整报告，前端不用再拉一次。"""
+    from . import envcheck as ec
+    out = ec.fix(ec.AUTOCONFIG_ORDER)
+    out["check"] = ec.check()
+    out["ok"] = all(r.get("ok") for r in out.get("results", []))
+    return out
+
+
 # ---------------- 行情 ----------------
 @app.get("/api/board")
 def board(sort: str = "score", only: str = "", limit: int = 0):

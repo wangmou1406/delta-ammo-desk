@@ -160,6 +160,38 @@ python -m app.main
 
 首次启动会自动建库、灌入 62 个品种并回填 90 天历史。
 
+### 装完之后：环境自检（缺什么点一下就知道）
+
+装好不等于就能跑。缺 Python 包、屏幕缩放不是 100%、锚点没校准、游戏窗口没开、开机自启没登记——这些都不报错，只是「跑起来但结果不对」。所以设置页最上面放了一张 **环境（自动配置）** 卡，进页面自动检测，12 项逐条给状态：
+
+| 状态 | 含义 |
+| --- | --- |
+| 绿点 正常 | 这一项没问题 |
+| 黄点 提醒 | 能跑，但会影响效果（比如没装 easyocr 只影响读屏价格与倒计时，纯行情与模拟盘不受影响） |
+| 红点 异常 | 跑不起来，必须先修 |
+
+12 项：Python 解释器、依赖包、OCR 识别、屏幕分辨率与缩放、游戏窗口、界面标定、配置结构、数据目录、数据库、服务端口、开机自启、游戏客户端。
+
+两个动作：
+
+- **一键配置环境**：建目录、按默认值补齐 config、写 22 个默认锚点、登记开机自启。四件都是结构性操作、可重复执行，不会覆盖你改过的值（已有锚点就不动）。
+- **修复**（每行右侧）：只出现在能自动修的行。OCR 那行点了走 `pip install easyocr`（带 torch，1GB 级，很慢），可以先跳过；开机自启那行点了写 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\DeltaAmmoDesk`，指向 `.venv\Scripts\pythonw.exe`，无窗口启动。
+
+依赖（deps）故意不在「一键配置」里：它可能要下几百 MB，塞进去会让人以为界面卡死。缺依赖就单独点那一行的「修复」。
+
+接口三个，命令行也能直接用：
+
+```bat
+python -c "from app import envcheck; print(envcheck.check()['summary'])"
+python -c "from app import envcheck; print(envcheck.fix(['dirs','config','profile']))"
+```
+
+```
+GET  /api/env/check        全量检测
+POST /api/env/fix          body {"keys":["autostart","deps"]} 或 {} 表示全修（含依赖）
+POST /api/env/autoconfig   结构类一键配置（不含依赖），返回结果 + 复检
+```
+
 ### 打包 exe（可选，不推荐）
 
 ```bat

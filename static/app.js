@@ -2343,6 +2343,15 @@ async function renderSettings() {
       '</div>' +
     '</div>';
   renderCfgAll();
+  // 环境自检卡：插在设置页最前面，开箱第一眼就知道缺什么
+  var envCard = document.createElement('div');
+  envCard.className = 'card';
+  envCard.style.gridColumn = '1/-1';
+  envCard.innerHTML = '<h2>环境（自动配置）</h2>' +
+    '<div id="envBody"><div class="hint">正在检测运行环境…</div></div>';
+  var envGrid = V.querySelector('.grid');
+  if (envGrid) envGrid.insertBefore(envCard, envGrid.firstChild); else V.appendChild(envCard);
+  renderEnvBody();
   setTimeout(function () { initSetNav(V); }, 40);
 
   [['a_bg', 'bg'], ['a_accent', 'accent'], ['a_glass', 'glass'], ['a_clarity', 'clarity'], ['a_density', 'density']]
@@ -3567,6 +3576,76 @@ var CFG_META = {
     daily_minutes_cap: { l: '每日操作分钟上限', h: '0 = 不限制', g: 'cap', k: 'min' }
   }
 };
+
+/* ---------------- 环境自检（设置页「环境」卡） ---------------- */
+function envDotClass(st) { return st === 'ok' ? 'ok' : (st === 'warn' ? 'warn' : 'bad'); }
+
+function envRowHtml(it) {
+  var act = it.fixable
+    ? '<button class="btn sm" data-envfix="' + esc(it.key) + '">修复</button>'
+    : '';
+  var hint = it.hint ? '<div class="hint">' + esc(it.hint) + '</div>' : '';
+  return '<tr>' +
+    '<td style="text-align:left;width:104px;white-space:nowrap"><span class="dot ' + envDotClass(it.status) + '"></span> ' + esc(it.label) + '</td>' +
+    '<td style="text-align:left;word-break:break-all;white-space:normal">' + esc(it.detail) + hint + '</td>' +
+    '<td style="text-align:right;width:76px">' + act + '</td>' +
+  '</tr>';
+}
+
+async function renderEnvBody() {
+  var box = document.getElementById('envBody');
+  if (!box) return;
+  var d;
+  try { d = await api('/api/env/check'); }
+  catch (e) { box.innerHTML = '<div class="hint">检测失败：' + esc(e.message) + '</div>'; return; }
+  S.env = d;
+  var s = d.summary || {};
+  var pip = (d.env && d.env.pip) || {};
+  var rows = (d.items || []).map(envRowHtml).join('');
+  box.innerHTML =
+    '<div class="row between mb-12" style="align-items:center;flex-wrap:wrap;gap:8px">' +
+      '<div class="row" style="gap:16px;align-items:center;font-size:12.5px">' +
+        '<span><span class="dot ok"></span> 正常 ' + (s.ok || 0) + '</span>' +
+        '<span><span class="dot warn"></span> 提醒 ' + (s.warn || 0) + '</span>' +
+        '<span><span class="dot bad"></span> 异常 ' + (s.fail || 0) + '</span>' +
+      '</div>' +
+      '<div class="row" style="gap:8px">' +
+        '<button class="btn sm" id="envRecheck">重新检测</button>' +
+        '<button class="btn sm primary" id="envAuto">一键配置环境</button>' +
+      '</div>' +
+    '</div>' +
+    '<div style="max-height:380px;overflow:auto"><table class="tbl" style="table-layout:fixed">' + rows + '</table></div>' +
+    (pip && pip.running ? '<div class="hint">依赖正在后台装：' + esc(pip.last || '') + '</div>' : '') +
+    (pip && !pip.running && pip.last ? '<div class="hint">上次依赖操作：' + esc(pip.last) + '</div>' : '') +
+    '<div class="hint" style="word-break:break-all">检测于 ' + esc(d.checked_at || '') + ' · 根目录 ' + esc((d.env || {}).root || '') + '</div>';
+
+  var re = document.getElementById('envRecheck');
+  if (re) re.onclick = function () { renderEnvBody(); };
+  var au = document.getElementById('envAuto');
+  if (au) au.onclick = function () { envAuto(au); };
+  box.querySelectorAll('[data-envfix]').forEach(function (b) {
+    b.onclick = function () { envFix([b.dataset.envfix], b); };
+  });
+}
+
+async function envFix(keys, btn) {
+  if (btn) { btn.disabled = true; btn.textContent = '修复中…'; }
+  try {
+    var d = await api('/api/env/fix', { method: 'POST', body: JSON.stringify({ keys: keys }) });
+    (d.results || []).forEach(function (r) { toast(r.msg, r.ok ? 'ok' : 'err'); });
+  } catch (e) { toast('修复失败：' + e.message, 'err'); }
+  await renderEnvBody();
+}
+
+async function envAuto(btn) {
+  if (btn) { btn.disabled = true; btn.textContent = '配置中…'; }
+  try {
+    var d = await api('/api/env/autoconfig', { method: 'POST', body: '{}' });
+    (d.results || []).forEach(function (r) { toast(r.msg, r.ok ? 'ok' : 'err'); });
+    if (d.check) S.env = d.check;
+  } catch (e) { toast('一键配置失败：' + e.message, 'err'); }
+  await renderEnvBody();
+}
 
 function initSetNav(V) {
   var bar = V.querySelector('#setBar');

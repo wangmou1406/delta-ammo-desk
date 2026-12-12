@@ -42,3 +42,6 @@ desktop.ini
 .idea/
 .vscode/
 PROJECT-CARDS.md
+
+# 安装脚本按本机路径生成，不入库
+tools/run-hidden.vbs
