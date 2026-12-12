@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>登录 · 倒子弹助手</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="auth-wrap">
+  <form class="card auth-card" id="loginForm" autocomplete="on">
+    <div class="auth-brand">
+      <div class="logo">Δ</div>
+      <div>
+        <b>倒子弹助手</b>
+        <small>Delta Ammo Desk</small>
+      </div>
+    </div>
+    <div class="field">
+      <label for="username">账号</label>
+      <input class="input" id="username" name="username" autocomplete="username" placeholder="admin" required>
+    </div>
+    <div class="field">
+      <label for="password">密码</label>
+      <input class="input" id="password" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required>
+    </div>
+    <div class="auth-err" id="authErr"></div>
+    <button class="btn primary block" id="submitBtn" type="submit">登录</button>
+    <div class="hint" id="hintLine">首次使用：账号 admin，密码 admin123，登录后请到「参数设置 → 账号安全」修改。</div>
+  </form>
+</div>
+<script src="/static/vendor/liquid-glass.js"></script>
+<script>
+(function () {
+  // 只有深色：忽略历史存下的主题偏好，避免登录页闪成浅色
+  document.documentElement.setAttribute('data-theme', 'dark');
+
+  var form = document.getElementById('loginForm');
+  var err = document.getElementById('authErr');
+  var btn = document.getElementById('submitBtn');
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    err.textContent = '';
+    btn.disabled = true;
+    btn.textContent = '登录中…';
+    try {
+      var res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: document.getElementById('username').value.trim(),
+          password: document.getElementById('password').value
+        })
+      });
+      var data = await res.json().catch(function () { return {}; });
+      if (!res.ok) {
+        err.textContent = data.error || ('登录失败（HTTP ' + res.status + '）');
+        btn.disabled = false;
+        btn.textContent = '登录';
+        return;
+      }
+      var next = new URLSearchParams(location.search).get('next') || '/';
+      if (next.charAt(0) !== '/') next = '/';
+      location.replace(next);
+    } catch (ex) {
+      err.textContent = '无法连接本地服务：' + ex.message;
+      btn.disabled = false;
+      btn.textContent = '登录';
+    }
+  });
+})();
+</script>
+</body>
+</html>

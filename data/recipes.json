@@ -1,0 +1,548 @@
+[
+  {
+    "id": "r_m855a1",
+    "name": "5.56 M855A1 穿甲弹",
+    "output_item": "5.56x45mm M855A1",
+    "out_qty": 60,
+    "minutes": 90,
+    "daily_limit": 3,
+    "inputs": [
+      {
+        "mat": "军用火药",
+        "qty": 70,
+        "unit_price": 380.0
+      },
+      {
+        "mat": "铜",
+        "qty": 65,
+        "unit_price": 240.0
+      },
+      {
+        "mat": "铅",
+        "qty": 85,
+        "unit_price": 160.0
+      }
+    ],
+    "note": "紫弹主力，出货快",
+    "dept": "tech"
+  },
+  {
+    "id": "r_m995",
+    "name": "5.56 M995 特种穿甲",
+    "output_item": "5.56x45mm M995",
+    "out_qty": 40,
+    "minutes": 150,
+    "daily_limit": 2,
+    "inputs": [
+      {
+        "mat": "军用火药",
+        "qty": 185,
+        "unit_price": 380.0
+      },
+      {
+        "mat": "钨合金",
+        "qty": 35,
+        "unit_price": 1400.0
+      },
+      {
+        "mat": "铜",
+        "qty": 180,
+        "unit_price": 240.0
+      }
+    ],
+    "note": "红弹，单价高、周期长",
+    "dept": "tech"
+  },
+  {
+    "id": "r_bp762",
+    "name": "7.62x39 BP 穿甲",
+    "output_item": "7.62x39mm BP",
+    "out_qty": 80,
+    "minutes": 80,
+    "daily_limit": 4,
+    "inputs": [
+      {
+        "mat": "军用火药",
+        "qty": 120,
+        "unit_price": 380.0
+      },
+      {
+        "mat": "钢",
+        "qty": 70,
+        "unit_price": 280.0
+      },
+      {
+        "mat": "铅",
+        "qty": 150,
+        "unit_price": 160.0
+      }
+    ],
+    "note": "常见口径，周转快",
+    "dept": "tech"
+  },
+  {
+    "id": "r_bt54",
+    "name": "7.62x54R BT 穿甲",
+    "output_item": "7.62x54R BT",
+    "out_qty": 40,
+    "minutes": 120,
+    "daily_limit": 3,
+    "inputs": [
+      {
+        "mat": "军用火药",
+        "qty": 250,
+        "unit_price": 380.0
+      },
+      {
+        "mat": "钨合金",
+        "qty": 50,
+        "unit_price": 1400.0
+      },
+      {
+        "mat": "钢",
+        "qty": 145,
+        "unit_price": 280.0
+      }
+    ],
+    "note": "大威力，材料贵",
+    "dept": "tech"
+  },
+  {
+    "id": "r_fmjsx",
+    "name": "4.6x30 FMJ SX",
+    "output_item": "4.6x30mm FMJ SX",
+    "out_qty": 120,
+    "minutes": 60,
+    "daily_limit": 5,
+    "inputs": [
+      {
+        "mat": "军用火药",
+        "qty": 160,
+        "unit_price": 380.0
+      },
+      {
+        "mat": "铜",
+        "qty": 155,
+        "unit_price": 240.0
+      },
+      {
+        "mat": "化工原料",
+        "qty": 85,
+        "unit_price": 200.0
+      }
+    ],
+    "note": "口径小、单批产量高",
+    "dept": "tech"
+  },
+  {
+    "id": "r_m80",
+    "name": "7.62x51 M80",
+    "output_item": "7.62x51mm M80",
+    "out_qty": 100,
+    "minutes": 70,
+    "daily_limit": 4,
+    "inputs": [
+      {
+        "mat": "军用火药",
+        "qty": 110,
+        "unit_price": 380.0
+      },
+      {
+        "mat": "铜",
+        "qty": 110,
+        "unit_price": 240.0
+      },
+      {
+        "mat": "铅",
+        "qty": 140,
+        "unit_price": 160.0
+      }
+    ],
+    "note": "通用全威力弹",
+    "dept": "tech"
+  },
+  {
+    "id": "r_ap45",
+    "name": ".45 ACP AP",
+    "output_item": ".45 ACP AP",
+    "out_qty": 100,
+    "minutes": 75,
+    "daily_limit": 4,
+    "inputs": [
+      {
+        "mat": "军用火药",
+        "qty": 190,
+        "unit_price": 380.0
+      },
+      {
+        "mat": "铅",
+        "qty": 240,
+        "unit_price": 160.0
+      },
+      {
+        "mat": "钢",
+        "qty": 110,
+        "unit_price": 280.0
+      }
+    ],
+    "note": "手枪弹，成本低",
+    "dept": "tech"
+  },
+  {
+    "id": "r_spall545",
+    "name": "5.45x39 SPALL",
+    "output_item": "5.45x39mm SPALL",
+    "out_qty": 90,
+    "minutes": 85,
+    "daily_limit": 3,
+    "inputs": [
+      {
+        "mat": "军用火药",
+        "qty": 225,
+        "unit_price": 380.0
+      },
+      {
+        "mat": "钢",
+        "qty": 130,
+        "unit_price": 280.0
+      },
+      {
+        "mat": "化工原料",
+        "qty": 120,
+        "unit_price": 200.0
+      }
+    ],
+    "note": "碎片弹，价差薄",
+    "dept": "tech"
+  },
+  {
+    "id": "r_ls76251",
+    "name": "7.62x51 LS 亚音速",
+    "output_item": "7.62x51mm LS",
+    "out_qty": 50,
+    "minutes": 110,
+    "daily_limit": 3,
+    "inputs": [
+      {
+        "mat": "军用火药",
+        "qty": 320,
+        "unit_price": 380.0
+      },
+      {
+        "mat": "铜",
+        "qty": 315,
+        "unit_price": 240.0
+      },
+      {
+        "mat": "化工原料",
+        "qty": 175,
+        "unit_price": 200.0
+      }
+    ],
+    "note": "消音弹，溢价高",
+    "dept": "tech"
+  },
+  {
+    "id": "r_ttv300",
+    "name": ".300 BLK TTV",
+    "output_item": ".300 BLK TTV",
+    "out_qty": 50,
+    "minutes": 115,
+    "daily_limit": 3,
+    "inputs": [
+      {
+        "mat": "军用火药",
+        "qty": 315,
+        "unit_price": 380.0
+      },
+      {
+        "mat": "钨合金",
+        "qty": 60,
+        "unit_price": 1400.0
+      },
+      {
+        "mat": "铜",
+        "qty": 310,
+        "unit_price": 240.0
+      }
+    ],
+    "note": "小众口径，流动性一般",
+    "dept": "tech"
+  },
+  {
+    "id": "r_slug12",
+    "name": "12 Gauge 独头 AP-20",
+    "output_item": "12 Gauge独头 AP-20",
+    "out_qty": 60,
+    "minutes": 55,
+    "daily_limit": 5,
+    "inputs": [
+      {
+        "mat": "军用火药",
+        "qty": 50,
+        "unit_price": 380.0
+      },
+      {
+        "mat": "铅",
+        "qty": 60,
+        "unit_price": 160.0
+      },
+      {
+        "mat": "化工原料",
+        "qty": 25,
+        "unit_price": 200.0
+      }
+    ],
+    "note": "霰弹独头，需求稳定",
+    "dept": "tech"
+  },
+  {
+    "id": "r_pbp919",
+    "name": "9x19 PBP 穿甲",
+    "output_item": "9x19mm PBP",
+    "out_qty": 110,
+    "minutes": 65,
+    "daily_limit": 5,
+    "inputs": [
+      {
+        "mat": "军用火药",
+        "qty": 195,
+        "unit_price": 380.0
+      },
+      {
+        "mat": "铜",
+        "qty": 190,
+        "unit_price": 240.0
+      },
+      {
+        "mat": "钢",
+        "qty": 115,
+        "unit_price": 280.0
+      }
+    ],
+    "note": "产量大，利润薄",
+    "dept": "tech"
+  },
+  {
+    "id": "r_wb_rail",
+    "name": "战术导轨 · AR",
+    "dept": "workbench",
+    "output_item": "AR 战术导轨",
+    "out_qty": 40,
+    "unit_price": 950,
+    "minutes": 35,
+    "daily_limit": 4,
+    "inputs": [
+      {
+        "mat": "钢",
+        "qty": 60,
+        "unit_price": 280
+      },
+      {
+        "mat": "铜",
+        "qty": 35,
+        "unit_price": 240
+      }
+    ],
+    "note": "工作台 · 占位数值，产出价可改"
+  },
+  {
+    "id": "r_wb_muzzle",
+    "name": "枪口制退器",
+    "dept": "workbench",
+    "output_item": "枪口制退器",
+    "out_qty": 30,
+    "unit_price": 1600,
+    "minutes": 45,
+    "daily_limit": 3,
+    "inputs": [
+      {
+        "mat": "钨合金",
+        "qty": 15,
+        "unit_price": 1400
+      },
+      {
+        "mat": "钢",
+        "qty": 45,
+        "unit_price": 280
+      }
+    ],
+    "note": "工作台 · 占位数值，产出价可改"
+  },
+  {
+    "id": "r_wb_grip",
+    "name": "战术握把",
+    "dept": "workbench",
+    "output_item": "战术握把",
+    "out_qty": 50,
+    "unit_price": 700,
+    "minutes": 30,
+    "daily_limit": 4,
+    "inputs": [
+      {
+        "mat": "化工原料",
+        "qty": 40,
+        "unit_price": 200
+      },
+      {
+        "mat": "钢",
+        "qty": 50,
+        "unit_price": 280
+      }
+    ],
+    "note": "工作台 · 占位数值，产出价可改"
+  },
+  {
+    "id": "r_ph_bandage",
+    "name": "止血绷带",
+    "dept": "pharmacy",
+    "output_item": "止血绷带",
+    "out_qty": 60,
+    "unit_price": 380,
+    "minutes": 25,
+    "daily_limit": 4,
+    "inputs": [
+      {
+        "mat": "纱布",
+        "qty": 50,
+        "unit_price": 120
+      },
+      {
+        "mat": "化工原料",
+        "qty": 40,
+        "unit_price": 200
+      }
+    ],
+    "note": "制药台 · 占位数值，产出价可改"
+  },
+  {
+    "id": "r_ph_adren",
+    "name": "肾上腺素",
+    "dept": "pharmacy",
+    "output_item": "肾上腺素",
+    "out_qty": 30,
+    "unit_price": 1300,
+    "minutes": 40,
+    "daily_limit": 3,
+    "inputs": [
+      {
+        "mat": "酒精",
+        "qty": 70,
+        "unit_price": 260
+      },
+      {
+        "mat": "化工原料",
+        "qty": 35,
+        "unit_price": 200
+      }
+    ],
+    "note": "制药台 · 占位数值，产出价可改"
+  },
+  {
+    "id": "r_ph_pain",
+    "name": "镇痛针",
+    "dept": "pharmacy",
+    "output_item": "镇痛针",
+    "out_qty": 40,
+    "unit_price": 900,
+    "minutes": 35,
+    "daily_limit": 3,
+    "inputs": [
+      {
+        "mat": "纱布",
+        "qty": 80,
+        "unit_price": 120
+      },
+      {
+        "mat": "酒精",
+        "qty": 50,
+        "unit_price": 260
+      }
+    ],
+    "note": "制药台 · 占位数值，产出价可改"
+  },
+  {
+    "id": "r_ar_vest3",
+    "name": "三级防弹背心",
+    "dept": "armor",
+    "output_item": "三级防弹背心",
+    "out_qty": 20,
+    "unit_price": 6800,
+    "minutes": 150,
+    "daily_limit": 2,
+    "inputs": [
+      {
+        "mat": "钢",
+        "qty": 200,
+        "unit_price": 280
+      },
+      {
+        "mat": "钨合金",
+        "qty": 25,
+        "unit_price": 1400
+      },
+      {
+        "mat": "化工原料",
+        "qty": 20,
+        "unit_price": 200
+      }
+    ],
+    "note": "防具台 · 占位数值，产出价可改"
+  },
+  {
+    "id": "r_ar_helmet4",
+    "name": "四级头盔",
+    "dept": "armor",
+    "output_item": "四级头盔",
+    "out_qty": 15,
+    "unit_price": 9500,
+    "minutes": 180,
+    "daily_limit": 2,
+    "inputs": [
+      {
+        "mat": "钨合金",
+        "qty": 45,
+        "unit_price": 1400
+      },
+      {
+        "mat": "钢",
+        "qty": 130,
+        "unit_price": 280
+      },
+      {
+        "mat": "化工原料",
+        "qty": 35,
+        "unit_price": 200
+      }
+    ],
+    "note": "防具台 · 占位数值，产出价可改"
+  },
+  {
+    "id": "r_ar_plate",
+    "name": "复合护甲板",
+    "dept": "armor",
+    "output_item": "复合护甲板",
+    "out_qty": 40,
+    "unit_price": 3600,
+    "minutes": 120,
+    "daily_limit": 3,
+    "inputs": [
+      {
+        "mat": "钨合金",
+        "qty": 40,
+        "unit_price": 1400
+      },
+      {
+        "mat": "钢",
+        "qty": 140,
+        "unit_price": 280
+      },
+      {
+        "mat": "化工原料",
+        "qty": 30,
+        "unit_price": 200
+      }
+    ],
+    "note": "防具台 · 占位数值，产出价可改"
+  }
+]
