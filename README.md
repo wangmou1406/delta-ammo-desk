@@ -101,6 +101,35 @@ uninstall.bat
 
 删掉开机自启、把电源计划和三项注册表还原成安装前的样子；`.venv` 与 `data\` 默认保留（数据不丢），要一起清掉加 `-RemoveVenv` / `-RemoveData`。
 
+### 方式 A2：纯 CMD 安装 install.cmd（PowerShell 被锁死时用）
+
+`install.bat` 只是把参数转给 `install.ps1`，靠 `-ExecutionPolicy Bypass` 临时放开脚本执行。有些机器被组策略锁死（`Get-ExecutionPolicy` 返回 `Restricted`），PowerShell 一行都不给跑，这时用纯批处理版：
+
+```bat
+install.cmd
+```
+
+两版做的事一样：六步流程、同一套参数、同一份 `data\install-state.json`（所以任意一版装、另一版都能卸）。差异只在实现：
+
+- 写注册表、切电源计划、记状态这些活交给 `tools\da_install.py`（Python 标准库 `winreg` + `powercfg`），避开 cmd 的引号地狱
+- 两个 `.cmd` 是 **GBK 编码 + `chcp 936`**：cmd 按本地代码页逐行解析批处理，写成 UTF-8 中文会被截断成非法命令（实测报 `'安全」改掉）' is not recognized`、`'ain'`、`'nul'` 这类错）。要改这两个文件，别让编辑器另存成 UTF-8
+- 版本检查不写 `>=`：变量展开后的 `>` 会被 cmd 当成重定向符，改成 `min((3,10), sys.version_info[:2]) == (3,10)`
+- 启动段用 `curl -m 1` 轮询 `/login`，通了才开浏览器，避免服务还没监听就弹 `ERR_CONNECTION_REFUSED`
+
+参数与 `install.bat` 完全一致，多一个 `-NoPause`（自动跑完不等人按键，给脚本调用）：
+
+```bat
+install.cmd -Port 9000 -Mirror -NoOptimize
+```
+
+卸载也是纯 CMD：
+
+```bat
+uninstall.cmd
+```
+
+支持 `-Root` / `-RemoveVenv` / `-RemoveData` / `-NoPause`。
+
 ### 方式 B：双击 start.bat（手动）
 
 第一次先装依赖（只用装一次）：
@@ -493,11 +522,14 @@ data/config/
 ├─ data/             config.json / config/（19 个配置段）/ bot.db / recipes.json / bullets.json / guard.json
 ├─ profiles/         界面标定档
 ├─ tools/
-│  └─ run-hidden.vbs 开机自启用的静默启动脚本（install.ps1 生成）
-├─ install.bat       一键安装（双击）
+│  ├─ run-hidden.vbs    开机自启用的静默启动脚本（安装脚本生成）
+│  └─ da_install.py     注册表 / 电源计划 / 状态文件的读写（install.cmd 调用）
+├─ install.bat       一键安装（双击；转给 install.ps1）
 ├─ install.ps1       安装主体：Python / venv / 依赖 / 配置 / 自启 / 系统优化
+├─ install.cmd       同一套流程的纯批处理版（PowerShell 被策略锁死时用）
 ├─ uninstall.bat     卸载（双击）
 ├─ uninstall.ps1     删自启 + 还原电源计划与注册表
+├─ uninstall.cmd     卸载的纯批处理版
 ├─ start.bat         源码启动
 ├─ build_exe.bat     打包（双击）
 ├─ build_exe.py      真正的 PyInstaller 调用
