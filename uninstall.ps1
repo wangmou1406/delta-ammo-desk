@@ -62,6 +62,18 @@ if ($state -and $state.regBefore) {
   }
 } else { Info '没有注册表备份，跳过' }
 
+# 3.5 状态文件同步：卸载后要让 install-state.json 反映现状
+if ($state -and (Test-Path $StatePath) -and -not $RemoveData) {
+  try {
+    $state | Add-Member -NotePropertyName uninstalledAt -NotePropertyValue (Get-Date -Format 'yyyy-MM-ddTHH:mm:ss') -Force
+    $state | Add-Member -NotePropertyName autostart -NotePropertyValue 'off' -Force
+    $state | Add-Member -NotePropertyName optimize -NotePropertyValue $false -Force
+    $state | Add-Member -NotePropertyName applied -NotePropertyValue @() -Force
+    ($state | ConvertTo-Json -Depth 6) | Set-Content $StatePath -Encoding UTF8
+    Ok '安装状态已更新：标记为已卸载'
+  } catch { Warn ('状态文件写不回去：' + $_.Exception.Message) }
+}
+
 # 4. 可选删除文件
 if ($RemoveVenv) {
   $venv = Join-Path $Root '.venv'

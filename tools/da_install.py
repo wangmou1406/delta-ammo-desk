@@ -217,6 +217,19 @@ def cmd_restore(args) -> int:
             else:
                 write_dword(path, name, int(old))
                 ok("已还原 " + name + " = " + str(old))
+
+    # 卸载后状态文件要与现状一致，否则下次看 install-state.json 会以为自启还开着
+    if state_path.exists():
+        state = state or {}
+        state["uninstalledAt"] = datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
+        state["autostart"] = "off"
+        state["optimize"] = False
+        state["applied"] = []
+        try:
+            state_path.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+            ok("安装状态已更新：标记为已卸载")
+        except OSError as exc:
+            warn("状态文件写不回去：" + str(exc))
     return 0
 
 
