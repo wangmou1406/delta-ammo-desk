@@ -490,8 +490,14 @@ data/config/
 │  └─ vault.py       凭据保险箱（Windows DPAPI）
 ├─ static/           网页（原生 JS + 本地 ECharts；index.html / login.html / app.js / style.css）
 │  └─ vendor/        ECharts、Geist 字体、液态玻璃着色器（liquid-glass.js）、背景照片 bg-light/bg-dark
-├─ data/             config.json / config/（15 个配置段）/ bot.db / recipes.json / bullets.json / guard.json
+├─ data/             config.json / config/（19 个配置段）/ bot.db / recipes.json / bullets.json / guard.json
 ├─ profiles/         界面标定档
+├─ tools/
+│  └─ run-hidden.vbs 开机自启用的静默启动脚本（install.ps1 生成）
+├─ install.bat       一键安装（双击）
+├─ install.ps1       安装主体：Python / venv / 依赖 / 配置 / 自启 / 系统优化
+├─ uninstall.bat     卸载（双击）
+├─ uninstall.ps1     删自启 + 还原电源计划与注册表
 ├─ start.bat         源码启动
 ├─ build_exe.bat     打包（双击）
 ├─ build_exe.py      真正的 PyInstaller 调用
@@ -568,6 +574,15 @@ data/config/
 
 **Q：忘了密码怎么办？**
 先停掉程序，用 sqlite 打开 `data\bot.db`，执行 `DELETE FROM users WHERE username='admin';` 与 `DELETE FROM sessions;`，再启动，会重新生成 `admin/admin123`。
+
+**Q：`install.bat` 跑完打不开网页？**
+先看它最后打印的地址（默认 <http://127.0.0.1:8765>）；如果改过 `-Port`，地址跟着变。打不开就到项目根用 `.venv\Scripts\python.exe -m app.main` 手动起一次，控制台里会有真实报错。常见两种：端口被别的程序占（换 `-Port` 重装）、Python 版本低于 3.10。
+
+**Q：开机自启没生效 / 想关掉？**
+自启写在 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` 的 `DeltaAmmoDesk` 值上，指向 `tools\run-hidden.vbs`（用 `pythonw` 静默跑，不弹窗）。没生效通常是装的时候加了 `-NoAutostart`，或后来手动删了那个值——重跑一次 `install.bat` 会补回来。要关就双击 `uninstall.bat`，或把这个 Run 值删掉。另外它只在**登录当前用户后**启动，不是 Windows 服务。
+
+**Q：卸载会不会丢数据？**
+不会。`uninstall.bat` 只删自启、还原电源计划和三项注册表，`data\`（数据库、配置、标定）与 `.venv` 都保留，重装后接着用。确认不要了再加 `-RemoveVenv -RemoveData`。
 
 **Q：数据要备份吗？**
 要。`data\bot.db`（账号/账户/持仓/成交/历史行情）+ `data\config.json` + `profiles\default.json`（标定档），三样拷走就完整迁移。
