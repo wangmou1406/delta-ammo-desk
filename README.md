@@ -56,7 +56,52 @@
 密码用 PBKDF2-HMAC-SHA256（20 万次迭代 + 每用户随机盐）存库，会话令牌只在库里存 SHA-256 摘要，默认 14 天过期。
 同一 IP 5 分钟内连错 6 次会锁 60 秒。
 
-### 方式 A：双击 start.bat（推荐）
+### 方式 A：一键安装 install.bat（推荐）
+
+双击项目根的 `install.bat`，脚本自己把环境装好、写完自启与系统优化，最后直接打开浏览器。它依次做六步：
+
+1. 找 Python（`py -3` → `python` → `python3`，要求 3.10 以上；都没有且加了 `-AutoPython` 时用 winget 装 3.13）
+2. 在项目根建 `.venv`，装 `requirements.txt` 里的依赖（加 `-Mirror` 走清华源）
+3. 顺手试装 granian 多线程引擎（失败不影响使用，自动回落 uvicorn）
+4. 生成 `data\config.json` 与 `data\config\*.json`（19 段默认配置）
+5. 写开机自启：`HKCU\Software\Microsoft\Windows\CurrentVersion\Run` 下加 `DeltaAmmoDesk`，指向 `tools\run-hidden.vbs`（用 `pythonw` 静默启动，不弹黑框）
+6. Windows 优化（可逆，全部记在 `data\install-state.json`）
+
+可用参数（接在 `install.bat` 后面，或直接 `powershell -File install.ps1 ...`）：
+
+| 参数 | 作用 |
+| --- | --- |
+| `-Port 8765` | 服务端口，同时写进 `data\config\server.json` 的 `server.port` |
+| `-Root D:\path` | 装到别的目录（默认就是脚本所在目录） |
+| `-Mirror` | pip 用清华源 |
+| `-AutoPython` | 本机没有 Python 时用 winget 自动装 3.13 |
+| `-NoOptimize` | 跳过第 6 步系统优化 |
+| `-NoAutostart` | 不写开机自启 |
+| `-NoLaunch` | 装完不启动、不弹浏览器 |
+
+例如换个端口、不动系统设置：
+
+```bat
+install.bat -Port 9000 -NoOptimize
+```
+
+#### 系统优化改了哪三项
+
+默认都做，全部可逆，原值保存在 `data\install-state.json`：
+
+1. 电源计划切到「高性能」（`powercfg /setactive SCHEME_MIN`；卸载时还原成装之前的方案）
+2. 关闭 GameDVR 后台录制（`HKCU\System\GameConfigStore` 的 `GameDVR_Enabled=0`、`HKCU\Software\Microsoft\Windows\CurrentVersion\GameDVR` 的 `AppCaptureEnabled=0`）
+3. 关闭「提示与技巧」推送（`ContentDeliveryManager` 的 `SubscribedContent-338389Enabled=0`）
+
+#### 卸载与还原
+
+```bat
+uninstall.bat
+```
+
+删掉开机自启、把电源计划和三项注册表还原成安装前的样子；`.venv` 与 `data\` 默认保留（数据不丢），要一起清掉加 `-RemoveVenv` / `-RemoveData`。
+
+### 方式 B：双击 start.bat（手动）
 
 第一次先装依赖（只用装一次）：
 
@@ -70,9 +115,10 @@ pip install -r requirements.txt
 2. 关掉这个控制台窗口就停服，日志也在这窗口里
 3. 配置、数据库、截图都在项目根的 `data\` 目录里
 
-`start.bat` 内部就是 `python -m app.main`：先 `chcp 65001` + `PYTHONIOENCODING=utf-8`，Python 优先用本机绝对路径、不存在才回退 `python`。bat 本身是纯 ASCII（不带中文），因为 cmd 按 GBK 逐行解析 bat，UTF-8 的中文提示会被当成命令执行、连启动那行都会带崩。
+`start.bat` 内部就是 `python -m app.main`：先 `chcp 65001` + `PYTHONIOENCODING=utf-8`，Python 优先用本机绝对路径、不存在才回退 `python`。bat 本身是纯 ASCII（不带中文），因为 cmd 按 GBK 逐行解析 bat，UTF-8 的中文提示会被当成命令执行、连启动那行都会带崩。这条路不写自启、不动系统设置，适合只想跑一次看看。
 
-### 方式 B：命令行起服务
+### 方式 C：命令行起服务
+
 
 ```bat
 set PYTHONIOENCODING=utf-8

@@ -145,6 +145,10 @@ try {
   & $Script:Vpy -c "from app import config; cfg = config.load(); config.save(cfg); config.ensure_files(); print('config ready')"
   if ($LASTEXITCODE -ne 0) { Warn '配置初始化返回非 0，首次启动时也会自动生成' }
   else { Ok '配置就绪（data\config.json + data\config\*.json）' }
+  # 把 -Port 写进配置（端口实际读自 server.port）
+  $portCode = "from app import config; cfg = config.load(); cfg['server']['port'] = $Port; config.save(cfg); print('port = ' + str(cfg['server']['port']))"
+  & $Script:Vpy -c $portCode
+  if ($LASTEXITCODE -eq 0) { Ok ('端口已写入配置：' + $Port) } else { Warn '端口没写进配置，将沿用默认 8765' }
 } catch { Warn ('配置初始化出错：' + $_.Exception.Message) }
 finally { Pop-Location }
 
