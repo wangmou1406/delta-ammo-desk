@@ -7,8 +7,11 @@
 >
 > 本版新增：设置页「环境（自动配置）」——12 项自检、一键配置、单项修复；安装脚本不再写死本机路径，别人 clone 下来能直接跑。
 >
-> **v2.0.0 前后端拆分版**：前端做成 Docker 镜像（只托管页面），后端做成 MSI 安装包（注册成 Windows 服务、监听 `0.0.0.0:8765`、API Key 鉴权），两台机器分开部署。完整步骤见 **[DEPLOY.md](DEPLOY.md)**。
-> 单机用法不变：`install.bat` / `start.bat` 仍按 1.1.0 那套跑，默认只听 `127.0.0.1:8765`。
+> **v2.0.0 前后端拆分版**：前端做成 Docker 镜像（只托管页面），后端做成 MSI 安装包（注册成 Windows 服务、监听 `0.0.0.0:8765`、API Key 鉴权），两台机器分开部署。
+>
+> - 后端安装包：[`DeltaAmmoDesk-Setup-2.0.0.msi`](https://github.com/wangmou1406/delta-ammo-desk/releases/download/v2.0.0/DeltaAmmoDesk-Setup-2.0.0.msi)（[Release v2.0.0](https://github.com/wangmou1406/delta-ammo-desk/releases/tag/v2.0.0)）
+> - 前端镜像：`ghcr.io/wangmou1406/delta-ammo-desk-web:2.0.0`（digest `sha256:2c23cd693dfc2b23df628876047bb164e31016f92120b7869064693b52537f3b`；包默认 private，先 `docker login ghcr.io`）
+> - 完整部署步骤见 **[DEPLOY.md](DEPLOY.md)**；单机用法不变：`install.bat` / `start.bat` 仍按 1.1.0 那套跑，默认只听 `127.0.0.1:8765`。
 
 ---
 

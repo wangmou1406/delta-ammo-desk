@@ -112,7 +112,22 @@ msiexec /x DeltaAmmoDesk-Setup-2.0.0.msi /qn
 
 ## 2. 前端（Docker）
 
-### 2.1 构建镜像
+### 2.1 拉取镜像（推荐）
+
+```bash
+docker login ghcr.io           # 包目前是 private，需要 GitHub 账号（有 read:packages 权限）
+docker pull ghcr.io/wangmou1406/delta-ammo-desk-web:2.0.0
+```
+
+固定到某次构建可用 digest：
+
+```bash
+docker pull ghcr.io/wangmou1406/delta-ammo-desk-web@sha256:2c23cd693dfc2b23df628876047bb164e31016f92120b7869064693b52537f3b
+```
+
+> 想让别人免登录拉取：GitHub 包页面 → `Package settings` → `Danger Zone` → `Change visibility` → Public（GitHub 没有改容器可见性的 API，只能网页操作）。
+
+### 2.1.1 自己构建镜像
 
 在仓库根目录（`frontend/Dockerfile` 的 context 必须是根，因为要拷 `static/`）：
 
@@ -126,7 +141,7 @@ docker build -f frontend/Dockerfile -t delta-ammo-desk-web:2.0.0 .
 docker run -d --name da-web -p 8080:80 \
   -e BACKEND_URL=http://192.168.1.20:8765 \
   -e API_KEY=dad_xxxxxxxxxxxxxxxx \
-  delta-ammo-desk-web:2.0.0
+  ghcr.io/wangmou1406/delta-ammo-desk-web:2.0.0
 ```
 
 或：

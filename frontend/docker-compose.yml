@@ -9,7 +9,7 @@ services:
     build:
       context: ..
       dockerfile: frontend/Dockerfile
-    image: delta-ammo-desk-web:2.0.0
+    image: ghcr.io/wangmou1406/delta-ammo-desk-web:2.0.0
     container_name: delta-ammo-desk-web
     ports:
       - "8080:80"
