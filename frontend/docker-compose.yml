@@ -1,0 +1,21 @@
+# 前端（Docker）。用法：
+#   docker compose -f frontend/docker-compose.yml up -d --build
+# 然后浏览器打开 http://<跑 Docker 那台机器的 IP>:8080
+#
+# BACKEND_URL / API_KEY 可以留空：页面第一次打开会弹「连接后端」让你填，
+# 填完存在浏览器 localStorage，下次直接进。
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: frontend/Dockerfile
+    image: delta-ammo-desk-web:2.0.0
+    container_name: delta-ammo-desk-web
+    ports:
+      - "8080:80"
+    environment:
+      # 跑游戏那台机器的后端地址，例如 http://192.168.1.20:8765
+      BACKEND_URL: ""
+      # 后端开始菜单「显示 API Key」里的那串
+      API_KEY: ""
+    restart: unless-stopped

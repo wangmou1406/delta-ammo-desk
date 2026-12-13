@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Delta Ammo Desk 后端安装包（WiX 5，MSI）
+     构建：packaging\build_backend.ps1
+     需要的宏：SourceDir=PyInstaller onedir、PackagingDir=本目录、Version=2.0.0
+     说明：AppFiles 组件组由构建脚本按 dist 目录自动生成（build\appfiles.generated.wxs）。 -->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui"
+     xmlns:fire="http://wixtoolset.org/schemas/v4/wxs/firewall">
+
+  <Package Name="Delta Ammo Desk 后端"
+           Manufacturer="Delta Ammo Desk"
+           Version="$(var.Version)"
+           UpgradeCode="7C0F0F0B-1B6B-4E0E-9E4E-3A6A1B2C3D4E"
+           Scope="perMachine"
+           Codepage="936"
+           Compressed="yes">
+
+    <MajorUpgrade DowngradeErrorMessage="已安装了更新的版本，请先在「应用」里卸载后再装。" />
+    <MediaTemplate EmbedCab="yes" />
+
+    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="DeltaAmmoDesk" />
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="StartMenuDir" Name="Delta Ammo Desk" />
+    </StandardDirectory>
+
+    <Feature Id="Main" Title="Delta Ammo Desk 后端" Level="1">
+      <ComponentGroupRef Id="AppFiles" />
+      <ComponentRef Id="ExeComponent" />
+      <ComponentRef Id="DesktopLauncher" />
+      <ComponentRef Id="StartMenuComponent" />
+    </Feature>
+
+    <!-- 主程序：服务 + 防火墙规则都挂在这个组件上（服务 exe 必须是组件 KeyPath） -->
+    <Component Id="ExeComponent" Directory="INSTALLFOLDER" Guid="0E6C2A34-4B4F-4B8E-9C2A-1D3F5A7B9C11">
+      <File Id="ExeFile" Source="$(var.SourceDir)\DeltaAmmoDesk.exe" KeyPath="yes" />
+      <ServiceInstall Id="BackendService"
+                      Name="DeltaAmmoDesk"
+                      DisplayName="Delta Ammo Desk Backend"
+                      Description="倒子弹助手后端：行情 / 倒卖 / 游戏自动化 HTTP API（前端用 Docker 版连接）"
+                      Type="ownProcess"
+                      Start="auto"
+                      ErrorControl="normal"
+                      Arguments="--service" />
+      <ServiceControl Id="BackendServiceControl" Name="DeltaAmmoDesk"
+                      Start="install" Stop="both" Remove="uninstall" Wait="yes" />
+      <fire:FirewallException Id="BackendFirewall"
+                              Name="Delta Ammo Desk Backend (TCP 8765)"
+                              Port="8765" Protocol="tcp" Scope="any" />
+    </Component>
+
+    <!-- 桌面模式启动器：自动化需要交互式桌面，见 DEPLOY.md 1.3.1 -->
+    <Component Id="DesktopLauncher" Directory="INSTALLFOLDER" Guid="0E6C2A34-4B4F-4B8E-9C2A-1D3F5A7B9C22">
+      <File Id="RunHiddenVbs" Source="$(var.PackagingDir)\run-hidden.vbs" KeyPath="yes" />
+    </Component>
+
+    <!-- 开始菜单 -->
+    <Component Id="StartMenuComponent" Directory="StartMenuDir" Guid="0E6C2A34-4B4F-4B8E-9C2A-1D3F5A7B9C33">
+      <Shortcut Id="ShowKeyShortcut" Name="显示 API Key"
+                Target="[SystemFolder]cmd.exe"
+                Arguments="/k &quot;[INSTALLFOLDER]DeltaAmmoDesk.exe&quot; --show-key"
+                WorkingDirectory="INSTALLFOLDER"
+                Description="查看前端连接要填的 API Key" />
+      <Shortcut Id="RestartShortcut" Name="重启后端服务"
+                Target="[SystemFolder]cmd.exe"
+                Arguments="/c sc stop DeltaAmmoDesk &amp; sc start DeltaAmmoDesk &amp; pause"
+                WorkingDirectory="INSTALLFOLDER"
+                Description="停止并重新启动 DeltaAmmoDesk 服务" />
+      <Shortcut Id="StatusShortcut" Name="后端状态（JSON）"
+                Target="[SystemFolder]cmd.exe"
+                Arguments="/c start &quot;&quot; http://127.0.0.1:8765/"
+                WorkingDirectory="INSTALLFOLDER"
+                Description="在浏览器打开后端状态页" />
+      <RegistryValue Root="HKLM" Key="Software\DeltaAmmoDesk" Name="StartMenu" Type="integer" Value="1" KeyPath="yes" />
+      <RemoveFolder Id="RemoveStartMenuDir" Directory="StartMenuDir" On="uninstall" />
+    </Component>
+
+    <!-- 安装时生成 API Key（SYSTEM 权限写安装目录），装完在桌面弹窗展示 -->
+    <CustomAction Id="InitServerConfig" FileRef="ExeFile" ExeCommand="--init-server"
+                  Execute="deferred" Impersonate="no" Return="ignore" />
+    <CustomAction Id="EnsureApiKey" FileRef="ExeFile" ExeCommand="--ensure-key"
+                  Execute="deferred" Impersonate="no" Return="ignore" />
+    <CustomAction Id="ShowApiKey" FileRef="ExeFile" ExeCommand="--show-key-ui"
+                  Execute="immediate" Return="ignore" />
+    <InstallExecuteSequence>
+      <Custom Action="InitServerConfig" After="InstallFiles" Condition="NOT Installed OR REINSTALL" />
+      <Custom Action="EnsureApiKey" After="InitServerConfig" Condition="NOT Installed OR REINSTALL" />
+      <Custom Action="ShowApiKey" After="InstallFinalize" Condition="NOT Installed AND UILevel&gt;=4" />
+    </InstallExecuteSequence>
+  </Package>
+</Wix>

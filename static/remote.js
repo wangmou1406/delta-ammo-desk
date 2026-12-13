@@ -253,7 +253,8 @@
         var st = document.querySelector('#rmStat');
         if (st) st.textContent = '画面断了：确认游戏开着（无边框窗口模式），点停止再开始可重连';
       };
-      im.src = '/api/remote/stream?w=1280&q=68&fps=' + S.fps;
+      im.src = (window.DA && window.DA.res) ? window.DA.res('/api/remote/stream?w=1280&q=68&fps=' + S.fps)
+        : '/api/remote/stream?w=1280&q=68&fps=' + S.fps;
     }
     var b = document.querySelector('#rmToggle');
     if (b) { b.textContent = '停止画面'; b.className = 'btn danger sm'; }
@@ -303,7 +304,8 @@
       S.busy = false;
     };
     img.onerror = function () { S.busy = false; };
-    img.src = '/api/remote/frame?w=1280&q=62&t=' + Date.now();
+    img.src = (window.DA && window.DA.res) ? window.DA.res('/api/remote/frame?w=1280&q=62&t=' + Date.now())
+      : '/api/remote/frame?w=1280&q=62&t=' + Date.now();
     setTimeout(function () { S.busy = false; }, 1200);
   }
 

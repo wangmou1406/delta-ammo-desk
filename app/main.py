@@ -130,10 +130,21 @@ def _want_browser() -> bool:
     return bool(config.get("server.open_browser", True))
 
 
+def ensure_remote_key(host: str) -> None:
+    """监听非回环地址却没配 Key 时自动生成一个：后端一暴露就不能裸奔。"""
+    from . import remote
+    if remote.is_loopback(host) or remote.get_key():
+        return
+    key = remote.ensure_key()
+    print("[启动] 检测到监听 %s（非本机回环），已生成 API Key：%s" % (host, key), flush=True)
+    print("[启动] 前端连接时填这个 Key；随时可用 --show-key 再查", flush=True)
+
+
 def run() -> None:
     stats = bootstrap()
     host = config.get("server.host", "127.0.0.1")
     port = int(config.get("server.port", 8765))
+    ensure_remote_key(host)
     url = f"http://{host}:{port}"
     print(f"[启动] 数据就绪：{stats}")
     print(f"[启动] 网页控制台：{url}")
@@ -145,5 +156,41 @@ def run() -> None:
     serve(host, port)
 
 
-if __name__ == "__main__":
+def _show_key_ui() -> str:
+    """弹一个原生消息框显示 API Key（MSI 安装完由安装器调用）。返回 Key。"""
+    from . import remote
+    key = remote.ensure_key()
+    text = ("前端连接要填的 API Key：\n\n%s\n\n"
+            "以后可在 开始菜单 → Delta Ammo Desk → 显示 API Key 再查。\n"
+            "监听地址：0.0.0.0:8765（本机 http://127.0.0.1:8765）。" % key)
+    try:
+        import ctypes
+        ctypes.windll.user32.MessageBoxW(None, text, "Delta Ammo Desk 后端已安装", 0x40)
+    except Exception:
+        print(key)
+    return key
+
+
+def cli() -> None:
+    """命令入口：普通启动 / 服务模式 / 取 Key。安装包与快捷方式都走这里。"""
+    argv = sys.argv[1:]
+    if "--service" in argv:
+        from .service import serve_service
+        serve_service()  # 会被 SCM 阻塞住，不返回
+        return
+    if "--show-key-ui" in argv:
+        _show_key_ui()
+        return
+    if "--init-server" in argv:
+        from . import remote
+        print(remote.init_server_config())
+        return
+    if "--show-key" in argv or "--ensure-key" in argv:
+        from . import remote
+        print(remote.ensure_key())
+        return
     run()
+
+
+if __name__ == "__main__":
+    cli()

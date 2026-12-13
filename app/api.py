@@ -11,16 +11,35 @@ import time
 from urllib.parse import quote
 
 from fastapi import Body, FastAPI, HTTPException, Query, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import (FileResponse, JSONResponse, RedirectResponse, Response,
                                StreamingResponse)
 from fastapi.staticfiles import StaticFiles
 
 from . import (analysis, auth, boot as boot_mod, broker as broker_mod, config, craft, db,
                flipper, flows, guard as guard_mod, hei, market, predict, recommend,
-               recorder, scheduler, strategy, taskengine, vault, vision, wininput)
+               recorder, remote as remote_mod, scheduler, strategy, taskengine, vault,
+               vision, wininput)
 
-APP_VERSION = "1.1.0"
+APP_VERSION = "2.0.0"
 app = FastAPI(title="三角洲行动 · 倒子弹助手", version=APP_VERSION)
+
+# 前端静态页（单机模式）。拆分部署时由 Docker 前端托管，后端只留 API。
+STATIC_DIR = os.path.join(config.APP_DIR, "static")
+_SERVE_STATIC = bool(config.get("server.serve_static", True)) and os.path.isdir(STATIC_DIR)
+
+# 前端直连后端是跨源的（Docker 首页一个端口、后端一个端口），必须放行 CORS。
+# 认证靠 API Key 请求头，不用 cookie，所以 allow_credentials 保持 False。
+_CORS_ORIGINS = [o.strip() for o in str(config.get("server.cors_origins", "*") or "*").split(",") if o.strip()] or ["*"]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=_CORS_ORIGINS,
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+    expose_headers=["*"],
+    max_age=600,
+)
 
 
 @app.on_event("startup")
@@ -176,8 +195,11 @@ def _with_style(rows: list[dict]) -> list[dict]:
 
 
 # ---------------- 登录闸门 ----------------
-PUBLIC_PATHS = {"/login", "/api/auth/login", "/favicon.ico", "/favicon.svg"}
+PUBLIC_PATHS = {"/login", "/api/auth/login", "/favicon.ico", "/favicon.svg", "/config.js"}
 PUBLIC_PREFIXES = ("/static/",)
+if not _SERVE_STATIC:
+    # API 模式：根路径给一个 JSON 说明，不需要登录
+    PUBLIC_PATHS = set(PUBLIC_PATHS) | {"/"}
 _login_fails: dict[str, list] = {}
 
 
@@ -205,11 +227,18 @@ def _login_fail(key: str) -> None:
 async def gate(request: Request, call_next):
     """未登录一律拦到 /login（接口回 401）；顺手给静态资源加 no-store。"""
     _ensure_scheduler()
+    # CORS 预检不带业务凭据，必须直接交给内层的 CORSMiddleware 回 200，否则前端跨源调用全被 401 挡住
+    if request.method == "OPTIONS":
+        return await call_next(request)
     path = request.url.path
     public = path in PUBLIC_PATHS or path.startswith(PUBLIC_PREFIXES)
     user = None
     if not public:
-        user = auth.resolve(request.cookies.get(auth.COOKIE))
+        # 1) 带对 API Key 的（跨机前端）直接放行；2) 否则回到 cookie 会话（单机模式）
+        if remote_mod.check(request):
+            user = remote_mod.user()
+        else:
+            user = auth.resolve(request.cookies.get(auth.COOKIE))
         if not user:
             if path.startswith("/api/"):
                 return JSONResponse({"error": "未登录", "code": "auth_required"}, status_code=401)
@@ -1437,14 +1466,29 @@ def vault_drop(key: str):
     return vault.drop(key)
 
 
-# ---------------- 静态页 ----------------
-STATIC_DIR = os.path.join(config.APP_DIR, "static")
-if os.path.isdir(STATIC_DIR):
+# ---------------- 静态页（单机模式）----------------
+if _SERVE_STATIC:
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+
+@app.get("/config.js")
+def client_config():
+    """前端运行时配置：单机模式给出 local；拆分部署时这个文件由 Docker 前端的 nginx 提供（
+    里面带后端地址与 Key），请求根本不会打到后端。这里保留一份，单机打开不会 404。"""
+    body = ('window.__DA_CONFIG__ = { mode: "%s" };\n' % ("local" if _SERVE_STATIC else "remote"))
+    return Response(body, media_type="application/javascript",
+                    headers={"Cache-Control": "no-store, max-age=0"})
 
 
 @app.get("/")
 def index():
+    if not _SERVE_STATIC:
+        return JSONResponse({
+            "service": "Delta Ammo Desk backend",
+            "version": APP_VERSION,
+            "mode": "api",
+            "hint": "这是后端 API 服务（serve_static=false）。前端请用 Docker 版，填后端地址 + API Key 连接。",
+        })
     p = os.path.join(STATIC_DIR, "index.html")
     if not os.path.exists(p):
         return JSONResponse({"error": "缺少 static/index.html"}, status_code=500)
@@ -1453,6 +1497,8 @@ def index():
 
 @app.get("/login")
 def login_page(request: Request):
+    if not _SERVE_STATIC:
+        raise HTTPException(404, "API 模式不提供登录页")
     p = os.path.join(STATIC_DIR, "login.html")
     if not os.path.exists(p):
         return JSONResponse({"error": "缺少 static/login.html"}, status_code=500)

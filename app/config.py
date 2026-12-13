@@ -42,6 +42,14 @@ DEFAULTS: dict[str, Any] = {
         "runtime_blocking_threads": 0,  # 0 = 跟随 runtime_threads；>0 才传给 granian
         "blocking_threads": 1,  # 仅 WSGI 用，留键位兼容老配置
         "backlog": 4096,  # 已完成三次握手的等待队列
+        # ---- 拆分部署（前端 Docker / 后端服务）----
+        # 远程访问密钥：前端填这个 Key 直连后端；为空时 Key 鉴权不生效（单机回环模式）。
+        # 监听非回环地址且为空时，启动会自动生成一个并打印出来。
+        "api_key": "",
+        # 是否同时托管前端静态页。单机模式留 true；只当后端用（前端在 Docker）时关掉。
+        "serve_static": True,
+        # 允许跨域的前端来源，逗号分隔；* 表示全部。前端直连后端时必须放行。
+        "cors_origins": "*",
     },
     "market": {
         "source": "paodao",
@@ -294,7 +302,9 @@ def section_path(name: str) -> str:
 
 
 def _read_json(path: str):
-    with open(path, "r", encoding="utf-8") as f:
+    # utf-8-sig：Windows 记事本/部分工具存 UTF-8 会带 BOM，带 BOM 的 JSON 用 utf-8 读会解析失败，
+    # 这里直接容忍掉；否则用户手改 data/config/*.json 会「改了不生效」。
+    with open(path, "r", encoding="utf-8-sig") as f:
         return json.load(f)
 
 
@@ -307,13 +317,19 @@ def _write_json(path: str, data) -> None:
 
 def load() -> dict[str, Any]:
     os.makedirs(DATA_DIR, exist_ok=True)
-    if not os.path.exists(CONFIG_PATH):
-        save(copy.deepcopy(DEFAULTS))
-        return copy.deepcopy(DEFAULTS)
-    try:
-        raw = _read_json(CONFIG_PATH)
-    except Exception:
-        raw = {}
+    raw: dict[str, Any] = {}
+    if os.path.exists(CONFIG_PATH):
+        try:
+            raw = _read_json(CONFIG_PATH)
+        except Exception:
+            raw = {}
+    else:
+        # 首次运行先落一份默认 config.json 当底；段文件仍要合并 —— 安装包
+        # 会在首次启动前预写 data/config/server.json（监听 0.0.0.0 / 关静态页）。
+        try:
+            _write_json(CONFIG_PATH, copy.deepcopy(DEFAULTS))
+        except Exception:
+            pass
     # 段文件优先于 config.json：改完 data/config/*.json 立刻生效
     for name in sections():
         path = section_path(name)

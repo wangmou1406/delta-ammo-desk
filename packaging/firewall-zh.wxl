@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- WiX 防火墙扩展只带 en-US 本地化；-culture zh-CN 时必须补齐这几个串，否则链接报 WIX0102。 -->
+<WixLocalization Culture="zh-CN" Codepage="936" xmlns="http://wixtoolset.org/schemas/v4/wxl">
+  <String Id="WixSchedFirewallExceptionsInstall" Value="正在安排安装防火墙例外" />
+  <String Id="WixSchedFirewallExceptionsUninstall" Value="正在安排移除防火墙例外" />
+  <String Id="WixRollbackFirewallExceptionsInstall" Value="正在回滚防火墙例外安装" />
+  <String Id="WixRollbackFirewallExceptionsUninstall" Value="正在回滚防火墙例外移除" />
+  <String Id="WixExecFirewallExceptionsInstall" Value="正在添加防火墙例外" />
+  <String Id="WixExecFirewallExceptionsUninstall" Value="正在移除防火墙例外" />
+  <String Id="msierrFirewallCannotConnect" Value="无法配置防火墙例外，请用管理员手动放行 TCP 8765。" />
+</WixLocalization>

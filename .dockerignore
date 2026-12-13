@@ -1,0 +1,15 @@
+# 构建前端镜像时不要把运行期数据/构建产物/虚拟环境塞进上下文
+.git
+.venv
+dist
+build
+data
+profiles
+_shots
+_bg
+_ref
+*.spec
+*.db
+*.db-wal
+*.db-shm
+*.zip

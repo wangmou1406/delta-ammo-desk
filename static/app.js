@@ -264,7 +264,9 @@ function applyAppearance(a) {
   root.setAttribute('data-density', a.density || 'comfortable');
   if ((a.bg || 'photo') === 'custom') {
     var v = a.bg_image || String(Date.now());
-    root.style.setProperty('--bg-custom', 'url("/api/appearance/background?v=' + encodeURIComponent(v) + '")');
+    var bgSrc = '/api/appearance/background?v=' + encodeURIComponent(v);
+    if (window.DA && window.DA.res) bgSrc = window.DA.res(bgSrc);
+    root.style.setProperty('--bg-custom', 'url("' + bgSrc + '")');
   } else {
     root.style.removeProperty('--bg-custom');
   }
@@ -338,8 +340,17 @@ function cls(n) { return n > 0 ? 'up' : (n < 0 ? 'down' : 'muted'); }
 async function api(path, opt) {
   opt = opt || {};
   opt.headers = Object.assign({ 'Content-Type': 'application/json' }, opt.headers || {});
+  // 跨机部署：前端在 Docker，后端在另一台机器 —— 请求要带绝对地址和 API Key
+  var remote = !!(window.DA && window.DA.remote);
+  if (remote) {
+    var dc = window.DA.cfg();
+    if (!dc.base || !dc.key) { window.DA.showConnect('先填写后端地址和 API Key'); throw new Error('未连接后端'); }
+    opt.headers['X-API-Key'] = dc.key;
+    path = window.DA.apiUrl(path);
+  }
   var r = await fetch(path, opt);
   if (r.status === 401) {
+    if (remote) { window.DA.showConnect('API Key 不对或已失效，请重新填写'); throw new Error('API Key 校验失败'); }
     var next = location.pathname + location.search + location.hash;
     location.replace('/login?next=' + encodeURIComponent(next));
     throw new Error('登录已过期，正在跳转…');
@@ -3332,7 +3343,8 @@ async function loadMe() {
     var nm = $('#userName'), av = $('#userAv');
     if (nm) nm.textContent = me.user.username;
     if (av) av.textContent = String(me.user.username || '?').slice(0, 1).toUpperCase();
-    if (me.default_password) {
+    // 拆分部署走 API Key，不涉及账号密码，别弹这条误导提示
+    if (me.default_password && !(window.DA && window.DA.remote)) {
       toast('默认密码仍是 admin123，建议到「参数设置」里改掉', 'err');
     }
   } catch (e) { console.warn('读取账号信息失败', e); }
@@ -3998,6 +4010,7 @@ window.addEventListener('load', async function () {
   var out = $('#logoutBtn');
   if (out) out.onclick = async function (e) {
     e.stopPropagation();
+    if (window.DA && window.DA.remote) { window.DA.reset(); location.reload(); return; }
     try { await api('/api/auth/logout', { method: 'POST' }); } catch (err) {}
     location.replace('/login');
   };
@@ -4005,11 +4018,11 @@ window.addEventListener('load', async function () {
   if (uc) uc.onclick = function () { location.hash = '#/settings'; };
 
   // 供 studio.js / remote.js 复用页面内工具函数
-  window.DA = {
+  window.DA = Object.assign(window.DA || {}, {
     api: api, esc: esc, toast: toast, money: money, pct: pct, cls: cls,
     setPageMeta: setPageMeta, loadHud: loadHud, S: S,
     inWatch: inWatch, addWatch: addWatch, loadWatchSet: loadWatchSet,
     markWatchButtons: markWatchButtons, dropWatchLocal: dropWatchLocal,
     openFlowScript: openFlowScript, maybeShowFlowScript: maybeShowFlowScript
-  };
+  });
 });
