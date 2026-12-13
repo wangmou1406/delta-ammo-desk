@@ -8,10 +8,16 @@ import threading
 import time
 import webbrowser
 
-if sys.stdout.encoding and sys.stdout.encoding.lower() != "utf-8":
+# 无控制台环境（Windows 服务 / pythonw / wscript 隐藏启动）下 sys.stdout 可能是 None。
+# 这里必须容忍：否则 import 阶段就 AttributeError，服务进程连 SCM 都连不上，
+# 安装器会报「服务未能启动，请确认有足够权限启动系统服务」（错误 1920）。
+_stdout = getattr(sys, "stdout", None)
+if _stdout is not None and getattr(_stdout, "encoding", None) and _stdout.encoding.lower() != "utf-8":
     try:
-        sys.stdout.reconfigure(encoding="utf-8")
-        sys.stderr.reconfigure(encoding="utf-8")
+        _stdout.reconfigure(encoding="utf-8")
+        _stderr = getattr(sys, "stderr", None)
+        if _stderr is not None:
+            _stderr.reconfigure(encoding="utf-8")
     except Exception:
         pass
 

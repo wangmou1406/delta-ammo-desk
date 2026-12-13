@@ -237,6 +237,7 @@ docker build -f frontend/Dockerfile -t delta-ammo-desk-web:2.0.0 .
 | 页面样式/图标 404 | 镜像构建时 context 不是仓库根，`static/` 没进去 |
 | 画面流（远程画面）不显示 | MJPEG 走 `?key=`，确认浏览器能直连后端；游戏窗口没开时本来就没画面 |
 | 服务启动失败 | 查 `data\logs\service.log`；`server.json` 写坏（JSON 带 BOM 已兼容，语法错会回默认值） |
+| 安装时弹「服务未能启动，请确认有足够权限启动系统服务」（1920） | v2.0.0 首版 MSI 的缺陷：服务没有控制台时 `sys.stdout` 为 `None`，进程在连接 SCM 前就退出。已修复并替换安装包，重新下载最新 `DeltaAmmoDesk-Setup-2.0.0.msi` 即可 |
 | MSI 安装失败/回滚 | 用 `msiexec /i ... /l*v install.log` 复现，看日志末尾；常见是 8765 被占、无管理员权限 |
 | 静默安装后没看到 Key | 正常：弹窗只在交互安装出现；用 `DeltaAmmoDesk.exe --show-key` |
 | 同版本重装提示已安装 | MSI 的 MajorUpgrade 只处理升级；先卸载旧版再装 |

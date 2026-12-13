@@ -1,0 +1,33 @@
+# Delta Ammo Desk 前端（Docker）
+#
+# 用法：
+#   1. cp deploy/.env.example deploy/.env  并填好后端地址与 API Key
+#   2. docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d
+#   3. 浏览器打开 http://<跑 Docker 那台机器的 IP>:8080
+#
+# 镜像已发布到 GHCR（包目前 private，拉取前先 docker login ghcr.io），
+# 不想用镜像也可以改成下面注释里的 build 方式。
+services:
+  web:
+    image: ghcr.io/wangmou1406/delta-ammo-desk-web:2.0.0
+    container_name: delta-ammo-desk-web
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    environment:
+      # 后端地址：跑游戏那台机器的局域网 IP + 8765
+      BACKEND_URL: "${BACKEND_URL:-}"
+      # 后端「显示 API Key」里那串
+      API_KEY: "${API_KEY:-}"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+
+# 本地构建版（可选，替换上面 image 行）：
+#  web:
+#    build:
+#      context: ..
+#      dockerfile: frontend/Dockerfile
+#    image: delta-ammo-desk-web:2.0.0

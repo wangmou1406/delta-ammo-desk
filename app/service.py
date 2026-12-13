@@ -127,4 +127,7 @@ def serve_service() -> None:
 
     servicemanager.Initialize()
     servicemanager.PrepareToHostSingle(BackendService)
-    servicemanager.StartServiceCtrlDispatcher()
+    try:
+        servicemanager.StartServiceCtrlDispatcher()
+    except Exception as exc:  # 直接双击 exe 带 --service 时会报 1063，给一句人话
+        raise SystemExit("DeltaAmmoDesk --service 只应由 Windows 服务管理器启动：%s" % exc)
